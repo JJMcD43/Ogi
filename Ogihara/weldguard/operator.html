@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!--
+    WELDGUARD - Operator Interface (operator.html)
+    
+    Purpose:
+    - The main interface for machine operators.
+    - Allows operators to:
+        - Log in/out of a cell.
+        - Update their status (Working, Issue, Emergency, etc.).
+        - Track parts production.
+        - Send notes to the manager.
+    
+    Structure:
+    - Cell Selector: Initial screen to choose the working cell.
+    - Login Screen: Overlay for operator authentication.
+    - Main View:
+        - Header: Status, clock, and connection indicator.
+        - Status Container: Large timer and current state display.
+        - Parts Container: Counter for produced parts.
+        - Performance Summary: Real-time efficiency metrics.
+        - Action Grid: Large touch-friendly buttons for status changes.
+    - Modals/Overlays:
+        - Notes Section: Text area for reporting issues.
+        - End Shift Button: Long-press button to finish the shift.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Viewport settings for mobile responsiveness and disabling zoom on touch devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WELDGUARD</title>
+    <link rel="manifest" href="manifest.json?v=2">
+    <link rel="stylesheet" href="css/style.css">
+    <meta name="theme-color" content="#121212">
+</head>
+<body>
+
+    <!-- 
+       Cell Selector Overlay 
+       - Displayed on first load.
+       - Forces the operator to select which machine cell they are staffing.
+    -->
+    <div id="cell-selector">
+        <h2>SELECT CELL</h2>
+        <div class="cell-grid">
+            <button class="cell-btn" data-cell="1">1</button>
+            <button class="cell-btn" data-cell="2">2</button>
+            <button class="cell-btn" data-cell="3">3</button>
+            <button class="cell-btn" data-cell="4">4</button>
+            <button class="cell-btn" data-cell="5">5</button>
+            <button class="cell-btn" data-cell="6">6</button>
+            <button class="cell-btn" data-cell="7">7</button>
+        </div>
+    </div>
+
+    <!-- 
+       Login Overlay 
+       - Shown after cell selection.
+       - Captures the operator's name for the shift record.
+    -->
+    <div id="login-screen" class="hidden">
+        <h2>OPERATOR LOGIN</h2>
+        <div style="display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 400px;">
+            <input type="text" id="operator-name-input" placeholder="Enter Name" style="padding: 15px; font-size: 1.2rem; background: #333; color: #fff; border: 1px solid #555; border-radius: 8px;">
+            <button id="btn-start-shift" class="action-btn btn-green">START SHIFT</button>
+        </div>
+    </div>
+
+    <!-- 
+       High Visibility Status Banner 
+       - Full-screen overlay for critical states (e.g., Emergency).
+       - Ensures the status is visible from a distance.
+    -->
+    <div id="status-banner" class="status-banner hidden">
+        <span id="banner-status">STATUS</span>
+        <span id="banner-timer">00:00</span>
+    </div>
+
+    <!-- App Header: Title, Status Indicator, Connection Dot, Clock -->
+    <header class="app-header">
+        <div class="header-left">
+            <h1 id="app-title">WELDGUARD</h1>
+            <span id="shift-status" class="status-indicator">OFFLINE</span>
+        </div>
+        <div class="header-right">
+            <div id="connection-dot" class="disconnected"></div>
+            <div id="clock">00:00</div>
+        </div>
+    </header>
+
+    <main id="main-view">
+        <!-- Main Timer & State Display -->
+        <div id="status-container">
+            <div id="timer-display">00:00</div>
+            <div id="state-label">Ready</div>
+        </div>
+
+        <!-- Parts Counter Section -->
+        <div id="parts-container" class="panel-card">
+            <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center;">
+                <span>PARTS MADE</span>
+                <button id="btn-parts-reset" class="reset-btn">RESET</button>
+            </div>
+            <div class="parts-controls">
+                <button id="btn-parts-minus" class="parts-btn">–</button>
+                <input type="number" id="parts-input" value="0" min="0">
+                <button id="btn-parts-plus" class="parts-btn">+</button>
+            </div>
+        </div>
+
+        <!-- Performance Summary (Feedback Loop) -->
+        <div id="performance-summary" class="panel-card">
+            <div class="perf-item">
+                <span class="perf-label">Parts/Hr</span>
+                <span class="perf-value" id="perf-pph">--</span>
+            </div>
+            <div class="perf-item">
+                <span class="perf-label">Worked</span>
+                <span class="perf-value" id="perf-worked">00:00</span>
+            </div>
+            <div class="perf-item">
+                <span class="perf-label">Downtime</span>
+                <span class="perf-value" id="perf-downtime">00:00</span>
+            </div>
+        </div>
+
+        <!-- Daily Stats & Timeline (Embedded) -->
+        <div id="daily-activity-panel" style="flex: 1; min-height: 0;">
+            <!-- Removed stats-summary as it is replaced by performance-summary -->
+            
+            <div id="timeline-wrapper">
+                <div id="timeline-container">
+                    <!-- Timeline items injected here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Last Event Timestamp Display (Hidden/Integrated above) -->
+        <div id="last-event-display" class="hidden">
+            Last: <span id="last-event-time">--:--</span> (<span id="last-event-duration">00:00</span>)
+        </div>
+    </main>
+
+    <!-- 
+       Action Grid
+       - The primary control surface.
+       - Buttons trigger status changes (Green, Yellow, Red, Blue, Purple).
+    -->
+    <section id="action-grid">
+        <button class="action-btn btn-green full-width" data-type="green">
+            <span>RESUME / START</span>
+        </button>
+        <button class="action-btn btn-yellow" data-type="yellow">
+            <span>ISSUE</span>
+        </button>
+        <button class="action-btn btn-red" data-type="red">
+            <span>EMERGENCY</span>
+        </button>
+        <button class="action-btn btn-blue" data-type="blue">
+            <span>BATHROOM</span>
+        </button>
+        <button class="action-btn btn-purple" data-type="purple">
+            <span>BREAK</span>
+        </button>
+    </section>
+
+    <!-- Notes Section -->
+    <section id="notes-section" style="padding: 16px; margin-bottom: 20px;">
+        <div style="max-width: 600px; margin: 0 auto;">
+            <textarea id="note-input" rows="3" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #333; background:#1e1e1e; color:#fff; resize: vertical;" placeholder="Notes / Report..."></textarea>
+            <button id="send-note" class="action-btn btn-green full-width" style="height: 56px; margin-top: 10px;">Send Note</button>
+        </div>
+    </section>
+
+    <!-- 
+       End Shift Section 
+       - Requires a long-press (implemented in app.js) to prevent accidental triggering.
+    -->
+    <section style="padding: 16px; text-align: center; margin-bottom: 40px;">
+        <button id="btn-end-shift" style="background: #b71c1c; color: #fff; border: none; padding: 15px 30px; border-radius: 8px; font-size: 1rem; font-weight: bold; width: 100%; max-width: 300px; position: relative; overflow: hidden;">🛑 END SHIFT (HOLD)</button>
+    </section>
+
+
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>        <!-- Data Persistence (IndexedDB) -->
+    <script src="js/timeline.js"></script>       <!-- Event Timeline Logic -->
+    
+    <!-- Network Modules -->
+    <script src="js/network.js"></script>        <!-- Network Communication -->
+    <script src="js/operatorStatus.js"></script> <!-- Status State Management -->
+    
+    <script src="js/app.js"></script>            <!-- Main Application Logic -->
+</body>
+</html>

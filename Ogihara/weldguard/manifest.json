@@ -1,0 +1,10 @@
+{
+  "name": "WELDGUARD Operator Companion",
+  "short_name": "WeldGuard",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#FFC107",
+  "orientation": "portrait",
+  "icons": []
+}

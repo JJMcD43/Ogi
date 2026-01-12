@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WELDGUARD - Home</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: #ffffff;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 40px;
+            letter-spacing: 4px;
+            color: #4CAF50; /* Green accent */
+            text-transform: uppercase;
+        }
+
+        .container {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .card {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 40px;
+            width: 250px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s, border-color 0.2s;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: #252525;
+            border-color: #4CAF50;
+        }
+
+        .card h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.5rem;
+        }
+
+        .card p {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            margin-top: 60px;
+            color: #555;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>WeldGuard</h1>
+
+    <div class="container">
+        <a href="operator.html" class="card">
+            <div class="icon">👷</div>
+            <h2>OPERATOR</h2>
+            <p>Production Interface</p>
+        </a>
+
+        <a href="manager.html" class="card">
+            <div class="icon">📊</div>
+            <h2>MANAGER</h2>
+            <p>Dashboard & Monitoring</p>
+        </a>
+    </div>
+
+    <footer>
+        &copy; 2026 WeldGuard System
+    </footer>
+
+</body>
+</html>
